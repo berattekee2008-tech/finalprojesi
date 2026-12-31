@@ -62,7 +62,6 @@ def urunleri_oku(dosya_adi=URUNLER_DOSYASI):
             })
 
     return urunler
-    #birinci kısım bitti
 
 
 def stoklari_dosyaya_kaydet(urunler, dosya_adi=URUNLER_DOSYASI):
@@ -72,7 +71,8 @@ def stoklari_dosyaya_kaydet(urunler, dosya_adi=URUNLER_DOSYASI):
         dosya.flush()
         os.fsync(dosya.fileno())
 
-        def kategori_urunlerini_listele(urunler, kategori_adi):
+
+def kategori_urunlerini_listele(urunler, kategori_adi):
     secili_urunler = [u for u in urunler if u["kategori"] == kategori_adi]
     if not secili_urunler:
         print(f"'{kategori_adi}' kategorisinde urun bulunamadi.")
@@ -163,8 +163,9 @@ def sepete_urun_ekle(urunler, sepet):
                 continue
 
             urunu_sepete_ekle_islemi(secili_urunler[urun_no - 1], sepet)
-            #ikinci kısım bitti
-            def sepet_tutari_hesapla(sepet, aktif_kupon=None):
+
+
+def sepet_tutari_hesapla(sepet, aktif_kupon=None):
     ara_toplam = sum(kalem["urun"]["fiyat"] * kalem["adet"] for kalem in sepet)
     if ara_toplam >= INDIRIM_LIMITI:
         indirim_tutari = ara_toplam * INDIRIM_ORANI
@@ -297,8 +298,9 @@ def sepetten_urun_sil(sepet, aktif_kupon=None):
             print(
                 f"'{hedef['urun']['ad']}' adedi {sil_adet} azaltildi. (Kalan Adet: {hedef['adet']} | +{sil_adet} stok iade | Guncel Stok: {hedef['urun']['stok']})"
             )
-            #üçüncü kısım bitti
-            def fatura_metni_olustur(sepet, ozet, fatura_no, tarih_saat):
+
+
+def fatura_metni_olustur(sepet, ozet, fatura_no, tarih_saat):
     satirlar = [
         "=" * 54,
         "                     FATURA DETAYI",
@@ -475,7 +477,8 @@ def ana_menu(urunler, sepet, aktif_kupon):
             print("Gecersiz secim!")
 
 
-urun_listesi = urunleri_oku()
-sepet_listesi = []
-kupon_durumu = {"kod": None, "oran": 0.0, "aciklama": ""}
-ana_menu(urun_listesi, sepet_listesi, kupon_durumu)
+if __name__ == "__main__":
+    urun_listesi = urunleri_oku()
+    sepet_listesi = []
+    kupon_durumu = {"kod": None, "oran": 0.0, "aciklama": ""}
+    ana_menu(urun_listesi, sepet_listesi, kupon_durumu)
