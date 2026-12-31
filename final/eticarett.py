@@ -298,3 +298,184 @@ def sepetten_urun_sil(sepet, aktif_kupon=None):
                 f"'{hedef['urun']['ad']}' adedi {sil_adet} azaltildi. (Kalan Adet: {hedef['adet']} | +{sil_adet} stok iade | Guncel Stok: {hedef['urun']['stok']})"
             )
             #üçüncü kısım bitti
+            def fatura_metni_olustur(sepet, ozet, fatura_no, tarih_saat):
+    satirlar = [
+        "=" * 54,
+        "                     FATURA DETAYI",
+        "=" * 54,
+        f"Fatura No : {fatura_no}",
+        f"Tarih/Saat: {tarih_saat}",
+        "-" * 54,
+    ]
+    for idx, kalem in enumerate(sepet, start=1):
+        urun = kalem["urun"]
+        adet = kalem["adet"]
+        satir_toplam = urun["fiyat"] * adet
+        satirlar.append(
+            f"{idx}. {urun['ad']} | {adet} x {urun['fiyat']:.2f} TL = {satir_toplam:.2f} TL"
+        )
+    satirlar.extend([
+        "-" * 54,
+        f"Ara Toplam  : {ozet['ara_toplam']:.2f} TL",
+        f"Indirim     : -{ozet['indirim_tutari']:.2f} TL",
+    ])
+    if ozet["kupon_kodu"]:
+        yuzde_str = int(ozet["kupon_oran"] * 100)
+        satirlar.append(f"Kupon ({ozet['kupon_kodu']} - %{yuzde_str}): -{ozet['kupon_indirimi']:.2f} TL")
+    satirlar.append(f"KDV (%{int(KDV_ORANI * 100)})   : {ozet['kdv_tutari']:.2f} TL")
+    if ozet["kargo_tutari"] == 0:
+        satirlar.append("Kargo       : Ucretsiz (0.00 TL)")
+    else:
+        satirlar.append(f"Kargo       : {ozet['kargo_tutari']:.2f} TL")
+    satirlar.extend([
+        f"GENEL TOPLAM: {ozet['genel_toplam']:.2f} TL",
+        "=" * 54,
+    ])
+    return "\n".join(satirlar)
+
+
+def siparisi_dosyaya_kaydet(fatura_metni, dosya_adi=SIPARISLER_DOSYASI):
+    with open(dosya_adi, "a", encoding="utf-8") as dosya:
+        dosya.write(fatura_metni + "\n\n")
+        dosya.flush()
+        os.fsync(dosya.fileno())
+
+
+def fatura_yazdir(sepet, ozet):
+    global FATURA_SAYACI
+    FATURA_SAYACI += 1
+    fatura_no = f"FTR-{FATURA_SAYACI}"
+    tarih_saat = datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+    fatura_metni = fatura_metni_olustur(sepet, ozet, fatura_no, tarih_saat)
+    print("\n" + fatura_metni)
+    siparisi_dosyaya_kaydet(fatura_metni)
+
+
+def sepeti_satin_al(urunler, sepet, aktif_kupon):
+    if not sepet:
+        print("\nSepetiniz bos, satin alinacak urun yok.")
+        return
+
+    sepet_icerigini_yazdir(sepet, aktif_kupon)
+
+    kupon_soru = input("\nIndirim kuponu kullanmak ister misiniz? (evet/h): ").strip().lower()
+    if kupon_soru in ("evet", "e"):
+        kod = input("Kodu giriniz: ").strip().upper()
+        if kod in INDIRIM_KUPONLARI:
+            aktif_kupon["kod"] = kod
+            aktif_kupon["oran"] = INDIRIM_KUPONLARI[kod]["oran"]
+            aktif_kupon["aciklama"] = INDIRIM_KUPONLARI[kod]["aciklama"]
+            print(f"'{kod}' kuponu uygulandi ({INDIRIM_KUPONLARI[kod]['aciklama']}).")
+        else:
+            print("Gecersiz indirim kuponu! Kupon uygulanmadan devam ediliyor.")
+    elif kupon_soru in ("h", "hayir"):
+        print("Kupon kullanilmadan isleme devam ediliyor.")
+    else:
+        print("Gecersiz yanit, kupon kullanilmadan isleme devam ediliyor.")
+
+    ozet = sepet_icerigini_yazdir(sepet, aktif_kupon)
+    onay = input(
+        f"\n{ozet['genel_toplam']:.2f} TL tutarindaki siparisi onayliyor musunuz? (E/H): "
+    ).strip().lower()
+    if onay in ("e", "evet"):
+        fatura_yazdir(sepet, ozet)
+        stoklari_dosyaya_kaydet(urunler)
+        sepet.clear()
+        aktif_kupon["kod"] = None
+        aktif_kupon["oran"] = 0.0
+        aktif_kupon["aciklama"] = ""
+        print(f"\nSatin alma islemi tamamlandi! Kayit yolu: {SIPARISLER_DOSYASI}")
+    else:
+        print("\nSatin alma islemi iptal edildi.")
+
+
+def sepet_menusu(urunler, sepet, aktif_kupon):
+    while True:
+        print("\n--- SEPET MENUSU ---")
+        print("1. Sepeti Goruntule")
+        print("2. Urun Ekle")
+        print("3. Urun Sil")
+        print("4. Satin Al")
+        print("5. Geri")
+
+        secim = input("Seciminiz: ").strip()
+        if not secim.isdigit():
+            print("Gecersiz giris! Sayi girin.")
+            continue
+
+        secim = int(secim)
+        if secim == 1:
+            sepeti_goruntule(sepet, aktif_kupon)
+        elif secim == 2:
+            sepete_urun_ekle(urunler, sepet)
+        elif secim == 3:
+            sepetten_urun_sil(sepet, aktif_kupon)
+        elif secim == 4:
+            sepeti_satin_al(urunler, sepet, aktif_kupon)
+        elif secim == 5:
+            break
+        else:
+            print("Gecersiz secim!")
+
+
+def kategori_urunlerini_goster(urunler, sepet, aktif_kupon, kategori_adi):
+    while True:
+        secili_urunler = kategori_urunlerini_listele(urunler, kategori_adi)
+        if not secili_urunler:
+            return
+
+        print("\nSepete eklemek icin urun numarasini girin, geri donmek icin 0 tuslayin.")
+        secim = input("Seciminiz: ").strip()
+        if not secim.isdigit():
+            print("Gecersiz giris! Sayi girin.")
+            continue
+
+        secim_int = int(secim)
+        if secim_int == 0:
+            return
+        if secim_int < 1 or secim_int > len(secili_urunler):
+            print(f"Gecersiz secim! 1-{len(secili_urunler)} arasi urun no veya geri icin 0 girin.")
+            continue
+
+        urunu_sepete_ekle_islemi(secili_urunler[secim_int - 1], sepet)
+
+
+def ana_menu(urunler, sepet, aktif_kupon):
+    if len(urunler) == 0:
+        print("Gosterilecek urun bulunamadi.")
+        return
+
+    while True:
+        print("\n--- KATEGORILER ---")
+        print("1. T-Shirt")
+        print("2. Sweatshirt")
+        print("3. Ceket")
+        print("4. Sepet")
+        print("5. Cikis")
+
+        secim = input("Seciminiz: ").strip()
+        if not secim.isdigit():
+            print("Gecersiz giris! Sayi girin.")
+            continue
+
+        secim = int(secim)
+        if secim == 1:
+            kategori_urunlerini_goster(urunler, sepet, aktif_kupon, "T-Shirt")
+        elif secim == 2:
+            kategori_urunlerini_goster(urunler, sepet, aktif_kupon, "Sweatshirt")
+        elif secim == 3:
+            kategori_urunlerini_goster(urunler, sepet, aktif_kupon, "Ceket")
+        elif secim == 4:
+            sepet_menusu(urunler, sepet, aktif_kupon)
+        elif secim == 5:
+            print("""
+            Sepetiniz Kaydedilmeden Cikis yapiliyor...""")
+            break
+        else:
+            print("Gecersiz secim!")
+
+
+urun_listesi = urunleri_oku()
+sepet_listesi = []
+kupon_durumu = {"kod": None, "oran": 0.0, "aciklama": ""}
+ana_menu(urun_listesi, sepet_listesi, kupon_durumu)
