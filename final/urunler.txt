@@ -1,0 +1,27 @@
+0,Oversize Pamuklu T-Shirt,349.90,22
+0,Baskili Basic T-Shirt,249.00,40
+0,V Yaka Klasik T-Shirt,299.50,18
+0,Siyah Minimal Logo T-Shirt,379.00,20
+0,Beyaz Ribana Yaka T-Shirt,289.00,25
+0,Retro Grafik Baskili T-Shirt,429.90,2
+0,Yikama Efektli Vintage T-Shirt,459.00,16
+0,Lacivert Polo Yaka T-Shirt,549.00,19
+0,Cizgili Uzun Kollu T-Shirt,399.00,27
+1,Krem Rengi Kanguru Cepli Hoodie Sweatshirt,790.00,11
+1,Fermuarli Kapusonlu Sweatshirt,849.00,12
+1,Oversize Bisiklet Yaka Sweatshirt,620.00,20
+1,Antrasit Kalin Polar Sweatshirt,899.00,11
+1,Bordo Nakis Detayli Sweatshirt,749.90,17
+1,Gri Melanj Kapusonlu Sweatshirt,699.00,24
+1,Siyah Fermuarli Yarim Bogaz Sweatshirt,779.00,13
+1,Haki Drop Shoulder Sweatshirt,659.00,21
+1,Lacivert Kolej Yaka Sweatshirt,729.00,16
+2,Klasik Kot Ceket,1290.00,7
+2,Siyah Suni Deri Ceket,1590.00,8
+2,Kapusonlu Sisme Mont Ceket,1750.00,14
+2,Bej Suet Bomber Ceket,1449.00,9
+2,Zeytin Yesili Kargo Ceket,1349.00,15
+2,Lacivert Kapitone Ceket,1499.00,12
+2,Gri Oduncu Gomlek Ceket,1149.00,18
+2,Siyah Ruzgarlik Spor Ceket,1199.00,20
+2,Kahverengi Sherpa Astarli Ceket,1690.00,7
